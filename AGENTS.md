@@ -83,3 +83,12 @@ When a file is untracked, ignored, private-looking, generated, or outside the re
 ## OpenMedKit and Multimodal Work
 
 Swift and Python surfaces should evolve together unless a plan explicitly scopes a feature to one platform. OpenMedKit priorities are on-device document intake, OCR, PII redaction, structured extraction, task packs, model catalog/download/cache UX, and later pose, audio, speech, and sensor pipelines. Any borderline or medical-device-style feature must surface disclaimers and must not auto-trigger clinical decisions. Apple Foundation Models paths must stay on-device only; reject any cloud fallback for PHI workflows.
+
+## Cloud Infrastructure & DevSecOps
+
+When provisioning cloud infrastructure for OpenMed:
+- **Zero-Trust & Private Clusters:** Always use fully private clusters (AWS EKS with private endpoint, GCP GKE with Private Google Access, Azure AKS private clusters). Nodes should never be exposed to the public internet.
+- **Compute Optimization:** Inference nodes must use compute-optimized instances (e.g., AWS `c6i.xlarge`, GCP `c2-standard-4`, Azure `Standard_F4s_v2`) mapped to a dedicated autoscaling node pool.
+- **Identity & Least Privilege:** Deprecate long-lived credentials. Use native Workload Identity (AWS IRSA, GCP Workload Identity, Azure AD Workload Identity) for Pods to access cloud resources.
+- **Storage Encryption:** Model caches require persistent storage (EBS/PD/Managed Disks). This storage must be encrypted at rest using Customer-Managed Keys (AWS KMS, GCP Cloud KMS, Azure Key Vault).
+- **Ingress & WAF:** Helm deployments must hook into native cloud Web Application Firewalls (AWS WAF via ALB Ingress, GCP Cloud Armor via BackendConfig, Azure App Gateway WAF) using strict `Prevention` modes and default-deny NetworkPolicies.
